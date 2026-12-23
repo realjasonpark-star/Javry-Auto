@@ -15,15 +15,17 @@
     ratio).
 
     Resources/panel_bg.png holds all the static photo-real hardware: pink
-    anodised faceplate + rack ears/slots, hex screws, meter / status /
-    knob bezels with their white print, the green backlit LCD glass and the
-    rose-tinted dark metal rotary knob, plus the print
-    "JAVRY AUTO   ISO 226 AUTO EQUALIZER", "FeelGhood Music", "Jasonpark"
+    anodised faceplate + rack ears/slots, hex screws, the ink portrait sketch,
+    meter / status / knob bezels with their white print, the green backlit
+    LCD glass and the rose-tinted dark metal rotary knob, plus the print
+    "ISO226 Auto Equalizer", "FEELGHOODMUSIC.", "JasonPark"
     and the AUTO knob legend.
 
     Everything live is drawn here on top of that photo:
-      - dual 37-segment LED level meters (LEFT / RIGHT): -inf, -55, -50, -45,
-        -40, -35, -30 ... -1, 0 dBFS with green -> yellow -> red zones,
+      - dual 30-segment LED level meters (LEFT / RIGHT): the 30 printed steps
+        -inf, -55, -50, -45, -40, -35, -30, -28, -26, -24, -22, -20, -18, -16,
+        -15 .. -1, 0 dBFS with green -> yellow -> red zones (each dome maps to a
+        step of the DSP 37-step meter table via kLedDspSeg[]),
         near-instant analog attack (tau 0.3 ms), fast release (20 dB in
         180 ms) and a 0.75 s peak hold, polled at 60 Hz with a lock-free
         atomic transient latch (no missed peaks);
@@ -87,17 +89,28 @@ private:
     static constexpr int   kDefaultWidth  = 1536;        // 0.75x of the design grid
     static constexpr int   kDefaultHeight = 192;
 
-    // ---- 37-segment LED level meter (two rows: LEFT / RIGHT) ----------------
-    static constexpr int   kNumSegs  = 37;
-    static constexpr float kLedX0    = 302.21f;          // first LED centre
-    static constexpr float kLedDx    = 21.473f;          // LED pitch
+    // ---- 30-segment LED level meter (two rows: LEFT / RIGHT) ----------------
+    // Measured from the signature faceplate: 30 domes, pitch 21.486 px, first
+    // centre 450.9, rows y 90.0 / 167.5.
+    static constexpr int   kNumSegs  = 30;
+    static constexpr float kLedX0    = 450.9f;           // first LED centre
+    static constexpr float kLedDx    = 21.486f;          // LED pitch
     static constexpr float kLedY1    = 90.0f;            // LEFT row
-    static constexpr float kLedY2    = 167.55f;          // RIGHT row
-    static constexpr float kLedR     = 7.6f;             // lens radius
-    static constexpr float kMeterX0  = 285.0f;           // repaint region (design px)
+    static constexpr float kLedY2    = 167.5f;           // RIGHT row
+    static constexpr float kLedR     = 7.5f;             // lens radius
+    static constexpr float kMeterX0  = 436.0f;           // repaint region (design px)
     static constexpr float kMeterY0  = 72.0f;
-    static constexpr float kMeterW   = 810.0f;
+    static constexpr float kMeterW   = 658.0f;
     static constexpr float kMeterH   = 114.0f;
+
+    // 30 printed steps -> indices into the 37-step DSP meter table:
+    //   -inf, -55, -50, -45, -40, -35, -30, -28, -26, -24, -22, -20, -18, -16,
+    //   -15 .. -1, 0
+    // (zone: seg 0..18 green, 19..22 yellow, 23..29 red on the printed scale)
+    static constexpr int kLedDspSeg[kNumSegs] = {
+        0, 1, 2, 3, 4, 5, 6, 8, 10, 12, 14, 16, 18, 20, 21, 22, 23, 24, 25, 26,
+        27, 28, 29, 30, 31, 32, 33, 34, 35, 36
+    };
 
     // ---- 6 status LEDs -------------------------------------------------------
     static constexpr int   kNumStatus = 6;

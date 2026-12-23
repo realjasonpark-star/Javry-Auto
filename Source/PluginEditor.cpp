@@ -214,7 +214,7 @@ void JavryAutoAudioProcessorEditor::timerCallback()
     {
         for (int seg = 0; seg < kNumSegs; ++seg)
         {
-            const double thr = jauto::meterSegmentThresholdDb (seg);
+            const double thr = jauto::meterSegmentThresholdDb (kLedDspSeg[seg]);
             float target = 0.0f;
             if ((double) lvl[ch] >= thr)
                 target = 1.0f;
@@ -400,14 +400,14 @@ void JavryAutoAudioProcessorEditor::paintMeters (juce::Graphics& g) const
 
         for (int seg = 0; seg < kNumSegs; ++seg)
         {
-            const int zone = jauto::meterSegmentZone (seg);
+            const int zone = jauto::meterSegmentZone (kLedDspSeg[seg]);
             const juce::Colour col = (zone == 0) ? kSegGreen : (zone == 1) ? kSegYellow : kSegRed;
             paintMeterLed (g, { kLedX0 + kLedDx * (float) seg, y }, col, ledLit[(size_t) ch][(size_t) seg]);
         }
     }
 }
 
-/** 37-segment LED lens: dark glass when unlit; coloured glow + glossy lens
+/** 30-segment LED lens: dark glass when unlit; coloured glow + glossy lens
     when lit (level 0..1 cross-fades, so the afterglow fades smoothly). */
 void JavryAutoAudioProcessorEditor::paintMeterLed (juce::Graphics& g, juce::Point<float> c,
                                                    juce::Colour col, float level) const
