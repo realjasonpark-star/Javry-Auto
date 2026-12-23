@@ -86,7 +86,19 @@ namespace
         juce::Colour (0xffff4232)    // MAX    red
     };
 
-    const juce::Colour kLcdInk = juce::Colour::fromRGBA (16, 66, 4, 240);
+    const juce::Colour kLcdInk = juce::Colour::fromRGBA (12, 56, 2, 240);
+}
+
+//==============================================================================
+// Dial pointer angle: piecewise-linear between the 13 measured tick angles so
+// the pointer aims exactly at tick k when the AUTO value equals k.
+//==============================================================================
+float JavryAutoAudioProcessorEditor::dialPointerDeg (float value) noexcept
+{
+    const float v = juce::jlimit (0.0f, 12.0f, value);
+    const int k = juce::jmin (11, (int) std::floor (v));
+    const float t = v - (float) k;
+    return kDialTickDeg[k] + (kDialTickDeg[k + 1] - kDialTickDeg[k]) * t;
 }
 
 //==============================================================================
@@ -97,6 +109,8 @@ JavryAutoAudioProcessorEditor::KnobSlider::KnobSlider()
 {
     // JUCE rotary angles: radians clockwise from 12 o'clock.  Our pointer
     // angles are atan2-style (0 deg = +x, 90 deg = down), so add 90 degrees.
+    // (drag mapping is linear in value over the full sweep; the painted pointer
+    //  uses the measured per-tick table via dialPointerDeg().)
     setRotaryParameters (degToRad (kDialMinDeg + 90.0f), degToRad (kDialMaxDeg + 90.0f), true);
     setMouseDragSensitivity (200);
     setWantsKeyboardFocus (false);
@@ -111,10 +125,7 @@ void JavryAutoAudioProcessorEditor::KnobSlider::paint (juce::Graphics& g)
     const float k = (float) getWidth() / kKnobBox;
     const auto centre = getLocalBounds().toFloat().getCentre();
 
-    const float vmin = (float) getMinimum();
-    const float vmax = (float) getMaximum();
-    const float t = juce::jlimit (0.0f, 1.0f, ((float) getValue() - vmin) / juce::jmax (1.0e-6f, vmax - vmin));
-    const float ang = degToRad (kDialMinDeg + (kDialMaxDeg - kDialMinDeg) * t);
+    const float ang = degToRad (dialPointerDeg ((float) getValue()));
     const float dx = std::cos (ang), dy = std::sin (ang);
 
     const float len = (kPtrR2 - kPtrR1) * k;
@@ -136,15 +147,11 @@ void JavryAutoAudioProcessorEditor::KnobSlider::paint (juce::Graphics& g)
     {
         const juce::Point<float> a (centre.x + dx * kPtrR1 * k, centre.y + dy * kPtrR1 * k);
         const juce::Point<float> b (centre.x + dx * kPtrR2 * k, centre.y + dy * kPtrR2 * k);
-        juce::ColourGradient grad (juce::Colour (0xfffff6e0), a.x, a.y,
-                                   juce::Colour (0xffd8cdb2), b.x, b.y, false);
+        juce::ColourGradient grad (juce::Colour (0xfff6f7f6), a.x, a.y,
+                                   juce::Colour (0xffd6d8d7), b.x, b.y, false);
         g.setGradientFill (grad);
         g.fillPath (makePointer ({ 0.0f, 0.0f }));
     }
-
-    // small centre hub dot
-    g.setColour (juce::Colour (0xffe8dcc0).withAlpha (0.85f));
-    g.fillEllipse (juce::Rectangle<float> (4.0f * k, 4.0f * k).withCentre (centre));
 }
 
 //==============================================================================
@@ -162,12 +169,12 @@ JavryAutoAudioProcessorEditor::JavryAutoAudioProcessorEditor (JavryAutoAudioProc
     autoAttachment = std::make_unique<juce::AudioProcessorValueTreeState::SliderAttachment> (
         processorRef.apvts, JavryAutoAudioProcessor::paramAuto, *autoKnob);
 
-    // ---- resizable with locked aspect ratio (2048 : 256, the photo faceplate) ----
+    // ---- resizable with locked aspect ratio (1408 : 704 = 2:1, the photo faceplate) ----
     aspectConstrainer = std::make_unique<juce::ComponentBoundsConstrainer>();
     aspectConstrainer->setFixedAspectRatio ((double) kDesignWidth / (double) kDesignHeight);
     setConstrainer (aspectConstrainer.get());
     setResizable (true, true);
-    setResizeLimits (1024, 128, 3072, 384);
+    setResizeLimits (480, 240, 2112, 1056);
 
     setOpaque (true);
     setSize (kDefaultWidth, kDefaultHeight);
@@ -326,7 +333,7 @@ void JavryAutoAudioProcessorEditor::paint (juce::Graphics& g)
     g.setColour (juce::Colours::black);
     g.fillRect (0.0f, 0.0f, (float) kDesignWidth, (float) kDesignHeight);
 
-    // photo-real 1U faceplate (2048 x 256 native design grid)
+    // photo-real 2U faceplate (1408 x 704 native design grid, 1:1 with the PNG)
     g.setImageResamplingQuality (juce::Graphics::highResamplingQuality);
     g.drawImage (backgroundImage, 0, 0, kDesignWidth, kDesignHeight,
                  0, 0, backgroundImage.getWidth(), backgroundImage.getHeight());
@@ -427,10 +434,10 @@ void JavryAutoAudioProcessorEditor::paintMeterLed (juce::Graphics& g, juce::Poin
         g.fillEllipse (juce::Rectangle<float> (2.0f * gr, 2.0f * gr).withCentre (c));
     }
 
-    // dark glass lens
+    // dark glass lens (unlit: neutral gunmetal grey matching the photo domes)
     {
-        juce::ColourGradient dark (juce::Colour (0xff222325), c.x - R * 0.5f, c.y - R * 0.6f,
-                                   juce::Colour (0xff121314), c.x + R * 0.5f, c.y + R * 0.6f, false);
+        juce::ColourGradient dark (juce::Colour (0xff5c5e5c), c.x - R * 0.5f, c.y - R * 0.6f,
+                                   juce::Colour (0xff2c2e2c), c.x + R * 0.5f, c.y + R * 0.6f, false);
         g.setGradientFill (dark);
         g.fillEllipse (lens.withCentre (c));
     }
@@ -448,7 +455,7 @@ void JavryAutoAudioProcessorEditor::paintMeterLed (juce::Graphics& g, juce::Poin
     }
 
     // glass highlight
-    g.setColour (juce::Colours::white.withAlpha (0.25f + 0.40f * lvl));
+    g.setColour (juce::Colours::white.withAlpha (0.30f + 0.38f * lvl));
     g.fillEllipse (juce::Rectangle<float> (R * 1.24f, R * 0.76f)
                        .withCentre ({ c.x - R * 0.30f, c.y - R * 0.36f }));
 }
@@ -478,8 +485,8 @@ void JavryAutoAudioProcessorEditor::paintStatusLed (juce::Graphics& g, juce::Poi
     }
 
     {
-        juce::ColourGradient dark (juce::Colour (0xff2c2e30), c.x - R * 0.5f, c.y - R * 0.6f,
-                                   juce::Colour (0xff141516), c.x + R * 0.5f, c.y + R * 0.6f, false);
+        juce::ColourGradient dark (juce::Colour (0xff464c46), c.x - R * 0.5f, c.y - R * 0.6f,
+                                   juce::Colour (0xff242825), c.x + R * 0.5f, c.y + R * 0.6f, false);
         g.setGradientFill (dark);
         g.fillEllipse (lens.withCentre (c));
     }

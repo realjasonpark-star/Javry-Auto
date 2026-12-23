@@ -2,9 +2,9 @@
 
 > **ISO 226 Auto Equalizer** · 실시간 등청감(ISO 226:2003) 자동 EQ + 은은한 Javry 아날로그 배음
 > Javry Gold v2 엔진 계승 (8x half-band FIR oversampling · Class-A · Transformer Flux · 6-harmonic soft saturation)
-> 1U **로즈 핑크 브러시드 메탈** 랙 UI · 단일 AUTO 노브 1개 · Windows x64 VST3 / Standalone · JUCE 8.0.4 · C++20
+> 2U **로즈 핑크 브러시드 메탈** 랙 UI · 단일 AUTO 노브 1개 · 리사이즈(2:1 고정) · Windows x64 VST3 / Standalone · JUCE 8.0.4 · C++20
 
-재선님의 VST3 플러그인 **Javry Auto**입니다. `Javry Gold` 패밀리의 1U 랙 전면 패널(실사 사진 리터칭)을
+재선님의 VST3 플러그인 **Javry Auto**입니다. `Javry Gold` 패밀리의 2U 랙 전면 패널(실사 사진 리터칭)을
 **고급스러운 핑크색 브러시드 메탈(로즈 핑크 사틴 알루미늄)** 로 리컬러하고, 오른쪽에 **AUTO 노브 단 1개(0 ~ 12 = 0 ~ 100 %)**,
 왼쪽에 **30단계 듀얼 LED 레벨 미터(LEFT/RIGHT)**, 가운데에 **상태 LED 6개**와 **녹색 백라이트 도트매트릭스 LCD**를 배치했습니다.
 DSP는 `Javry Gold v2` 엔진을 그대로 계승한 뒤, **실시간 ISO 226 등청감 곡선 자동 EQ (`AutoEqEngine`)** 를 추가했습니다.
@@ -27,14 +27,14 @@ DSP는 `Javry Gold v2` 엔진을 그대로 계승한 뒤, **실시간 ISO 226 �
 | 레이턴시 | 8x: **224 샘플** (44.1k 5.08 ms / 48k 4.67 ms) · 4x: 192 (2.18 / 2.00 ms) · 2x: 128 (0.73 / 0.67 ms) · 1x: 0 · **오토 EQ는 최소위상(IIR)이라 레이턴시 0 추가** |
 | 안티에일리어싱 | 하프밴드 FIR 257탭 · Kaiser β=10.5 · 스톱밴드 ≤ −107.5 dB · 측정 폴드백 억제 **102.8–121.0 dB** |
 | 검증 | C++ DSP 테스트 **296 / 296 통과** (Zig Clang 22 `-std=c++20 -O2 -Wall -Wextra`, 경고 0) |
-| UI 프리뷰 | `downloads/javry_auto_ui_preview_v2.png` (4096×512, 2048×256 디자인 그리드의 2x) |
+| UI 프리뷰 | `downloads/javry_auto_2u_preview.png` (1408×704, 1408×704 디자인 그리드 1:1) |
 | 상태 | 로컬 `main` 커밋 완료 · **`git push` 보류** (저장소 생성 안내 대기) |
 
 ---
 
-## 2. UI 구성 (디자인 그리드 2048 × 256, 시그니처 실사 핑크 메탈 1U 전면 패널 기반)
+## 2. UI 구성 (디자인 그리드 1408 × 704, 시그니처 실사 핑크 메탈 2U 전면 패널 기반)
 
-배경(`Resources/panel_bg.png`, 2048×256 RGB)은 시그니처 레퍼런스 사진을 리터칭한 **로즈 핑크 브러시드 메탈** 1U 패널입니다.
+배경(`Resources/panel_bg.png`, 1408×704 RGB)은 시그니처 레퍼런스 사진을 리터칭한 **로즈 핑크 브러시드 메탈** 2U 패널입니다.
 왼쪽의 잉크 드로잉 초상화 스케치, `ISO226 Auto Equalizer` 캘리그래피, `FEELGHOODMUSIC.`, `JasonPark`,
 브러시드 헤어라인 질감·랙 이어/장착 슬롯·육각 나사·검은 LCD/LED 베젤·꺼진 LED 돔·AUTO 노브가 그대로 들어 있습니다.
 (실시간 요소 — LED 점등, LCD 도트 문자, 노브 포인터 — 는 에디터가 배경 위에 직접 그립니다.)
@@ -42,11 +42,12 @@ DSP는 `Javry Gold v2` 엔진을 그대로 계승한 뒤, **실시간 ISO 226 �
 - **헤더 인쇄**: **`ISO226 Auto Equalizer`** (왼쪽 위 필기체)
 - **노브 라벨**: **`AUTO`** (흰 실크스크린, 눈금 `0 / +3 / +6 / +9 / +12` = 0 ~ 12 스케일)
 - **`FEELGHOODMUSIC.` · `JasonPark` 스크립트 로고 · 미터 눈금/상태 라벨** 그대로 유지
-- 에디터 창 크기를 바꿔도 2048:256 비율 고정 (기본 1536×192, 범위 1024–3072 폭)
+- 에디터 창 크기를 바꿔도 2:1 비율 고정 (기본 704×352 = 50 %, 범위 480×240 – 2112×1056)
+- 모든 드로잉·마우스 히트테스트는 논리 좌표(1408×704) 기준 단일 `AffineTransform` 스케일이라 어느 크기에서도 1픽셀 어긋남 없이 선명하게 렌더링
 
 ### 왼쪽 — 듀얼 LED 레벨 미터 (LEFT / RIGHT)
-- 사진과 동일한 30단계 눈금: `-∞, -55, -50, -45, -40, -35, -30, -28, -26, -24, -22, -20, -18, -16, -15, … -2, -1, 0` (초록 `-∞ ~ -11` · 노랑 `-10 ~ -7` · 빨강 `-6 ~ 0 dBFS`)
-  (30개 돔이 DSP의 37단계 미터 테이블을 `kLedDspSeg[]`로 1:1 매핑)
+- 사진과 동일한 30단계 눈금: `-∞, -55, -50, -45, -25, -24, -23, … -2, -1, 0` (초록 `-∞ ~ -11` · 노랑 `-10 ~ -7` · 빨강 `-6 ~ 0 dBFS`)
+  (30개 돔이 DSP의 37단계 미터 테이블을 `kLedDspSeg[]`로 1:1 매핑: 앞 4개 `-∞/-55/-50/-45`, 나머지 26개는 `-25 … 0` 1 dB 스텝)
 - **빠른 아날로그 피크 LED 발라스틱스** (Javry Gold v2 그대로)
   - 어택 τ 0.3 ms (0 dBFS 스텝 → −1 dB **1.33 ms**, 4.67 ms OS 레이턴시 보정 후)
   - 릴리스 **111.1 dB/s** (20 dB 하강 **186 ms**) · 피크 홀드 0.75 s 후 같은 속도로 하강 · 잔광 18 ms · UI 60 Hz
@@ -211,11 +212,11 @@ Javry_Auto/
 ├─ ci/build_windows.ps1           GitHub Actions(Windows)용 빌드·패키징 스크립트 (VS 2019/2022/2026 자동 감지)
 ├─ build_vst3.bat                 로컬 Windows 더블클릭 빌드 도우미
 ├─ .github/workflows/build-vst3.yml
-├─ Resources/panel_bg.png         핑크 메탈 1U 전면 패널 배경 (2048×256 RGB)
+├─ Resources/panel_bg.png         핑크 메탈 2U 전면 패널 배경 (1408×704 RGB)
 ├─ Source/
 │   ├─ JavryAutoDsp.h             핵심 DSP (JUCE 무관, 64-bit double, Gold v2 엔진 + AutoEqEngine)
 │   ├─ PluginProcessor.h / .cpp   APVTS 파라미터 · AUTO→연계 드라이브 · 레이턴시 보고 · 미터/활동 getter
-│   └─ PluginEditor.h / .cpp      1U 핑크 메탈 에디터 · 30×2 LED 미터(60 Hz) · 상태 LED · 도트매트릭스 LCD · AUTO 노브
+│   └─ PluginEditor.h / .cpp      2U 핑크 메탈 에디터(리사이즈 2:1) · 30×2 LED 미터(60 Hz) · 상태 LED · 도트매트릭스 LCD · AUTO 노브
 ├─ tests/dsp_test.cpp             수치 검증 스위트 (296개 체크)
 └─ README.md
 ```

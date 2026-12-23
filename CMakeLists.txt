@@ -29,7 +29,7 @@ FetchContent_Declare(
 FetchContent_MakeAvailable(JUCE)
 
 # ---------------------------------------------------------------------------
-# Embedded resources (1U rose-pink brushed-metal faceplate, 2048 x 256 grid):
+# Embedded resources (2U rose-pink brushed-metal faceplate, 1408 x 704 grid):
 #   - panel_bg.png : retouched rose-pink aluminium Javry Auto front panel
 #                    (rack ears / slots / hex screws / black bezels / printed
 #                     LED scale + labels / green backlit LCD glass / rose-tinted
