@@ -41,7 +41,18 @@ juce_add_binary_data(JavryAutoData
 )
 
 # ---------------------------------------------------------------------------
-# Plugin target: Javry Auto  (build target: Javry_Auto_VST3)
+# Formats: VST3 everywhere; on macOS (APPLE) also the Audio Unit (AU, .component)
+# so macOS builds can ship a Universal Binary VST3 + AU. Windows stays VST3 only.
+# ---------------------------------------------------------------------------
+set(JP_PLUGIN_FORMATS VST3)
+set(JP_MACOS_AU_ARGS)
+if(APPLE)
+    list(APPEND JP_PLUGIN_FORMATS AU)
+    list(APPEND JP_MACOS_AU_ARGS AU_MAIN_TYPE kAudioUnitType_Effect)
+endif()
+
+# ---------------------------------------------------------------------------
+# Plugin target: Javry Auto  (build targets: Javry_Auto_VST3, Javry_Auto_AU on macOS)
 # ---------------------------------------------------------------------------
 juce_add_plugin(Javry_Auto
     COMPANY_NAME             "JasonPark Audio"
@@ -57,8 +68,9 @@ juce_add_plugin(Javry_Auto
     IS_MIDI_EFFECT           FALSE
     EDITOR_WANTS_KEYBOARD_FOCUS FALSE
     COPY_PLUGIN_AFTER_BUILD  FALSE
-    FORMATS                  VST3 Standalone
+    FORMATS                  ${JP_PLUGIN_FORMATS} Standalone
     VST3_CATEGORIES          Fx
+    ${JP_MACOS_AU_ARGS}
 )
 
 target_sources(Javry_Auto
