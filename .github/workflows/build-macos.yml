@@ -1,0 +1,4 @@
+name: Build Javry Auto VST3+AU (macOS Universal)
+on: [push, workflow_dispatch]
+jobs:
+      - uses: actions/checkout@v4
